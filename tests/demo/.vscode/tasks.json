@@ -1,0 +1,133 @@
+// Test project for the vscode-tasks mod: every case the mod must handle,
+// with harmless commands (echo, sleep, loops). Nothing here installs or deletes anything.
+{
+  "version": "2.0.0",
+  /* block comment: must be ignored */
+  "tasks": [
+    // ---------- single tasks ----------
+    {
+      "label": "Echo variables",
+      "type": "shell",
+      // every supported variable, printed so the output can be compared by eye
+      "command": "echo folder=${workspaceFolder} name=${workspaceFolderBasename} home=${userHome} user=${env:USER} sep=${pathSeparator}",
+      "presentation": { "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Quick finish",
+      "type": "shell",
+      "command": "echo working; sleep 2; echo done",
+      "presentation": { "panel": "shared" },
+    },
+    {
+      "label": "Fails with code 1",
+      "type": "shell",
+      "command": "echo about to fail; sleep 1; exit 1",
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "OS override",
+      "type": "shell",
+      "command": "echo WRONG: the default command ran",
+      "linux": { "command": "echo linux override ran" },
+      "osx": { "command": "echo WRONG: osx override ran" },
+      "windows": { "command": "echo WRONG: windows override ran" }
+    },
+    {
+      "label": "Command with args",
+      "type": "process",
+      "command": "printf",
+      "args": ["%s|%s\\n", "first arg", "second arg with spaces"]
+    },
+    {
+      "label": "Env and cwd",
+      "type": "shell",
+      "command": "echo cwd=$(pwd) greeting=$GREETING",
+      "options": { "cwd": "${workspaceFolder}/api", "env": { "GREETING": "hello from options.env" } }
+    },
+    {
+      "label": "Build (default)",
+      "type": "shell",
+      "command": "echo building...; sleep 2; echo build ok",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Ask for a name",
+      "type": "shell",
+      "command": "echo hello ${input:who}, mode ${input:mode}"
+    },
+
+    // ---------- fake servers (never exit on their own) ----------
+    {
+      "label": "Web server",
+      "type": "shell",
+      "isBackground": true,
+      "command": "i=0; echo web listening on :5173; while true; do i=$((i+1)); echo web request $i; sleep 3; done",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "presentation": { "panel": "new" }
+    },
+    {
+      "label": "API server",
+      "type": "shell",
+      "isBackground": true,
+      "command": "i=0; echo api listening on :8000; while true; do i=$((i+1)); echo api request $i; sleep 4; done",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "presentation": { "panel": "new" }
+    },
+    {
+      "label": "Docs server",
+      "type": "shell",
+      "isBackground": true,
+      "command": "echo docs listening on :8001; while true; do sleep 5; echo docs still up; done"
+    },
+    {
+      "label": "Worker",
+      "type": "shell",
+      "isBackground": true,
+      "command": "while true; do echo worker tick; sleep 6; done"
+    },
+    {
+      "label": "Docs server (crashes)",
+      "type": "shell",
+      "command": "echo docs starting; sleep 3; echo 'port 8001 in use'; exit 1"
+    },
+
+    // ---------- groups ----------
+    {
+      "label": "Group of 2",
+      "dependsOn": ["Web server", "API server"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run All Services",
+      "dependsOn": ["Web server", "API server", "Docs server (crashes)"],
+      "dependsOrder": "parallel"
+    },
+    {
+      "label": "Group of 4",
+      "dependsOn": ["Web server", "API server", "Docs server", "Worker"]
+    },
+    {
+      "label": "Sequence: build, test, package",
+      "dependsOn": ["Step 1 compile", "Step 2 test", "Step 3 package"],
+      "dependsOrder": "sequence"
+    },
+    {
+      "label": "Sequence that stops on failure",
+      "dependsOn": ["Step 1 compile", "Fails with code 1", "Step 3 package"],
+      "dependsOrder": "sequence"
+    },
+    {
+      "label": "Group inside a group",
+      "dependsOn": ["Group of 2", "Worker"]
+    },
+    { "label": "Step 1 compile", "type": "shell", "command": "echo compiling; sleep 2; echo compiled" },
+    { "label": "Step 2 test", "type": "shell", "command": "echo testing; sleep 2; echo 3 passed" },
+    { "label": "Step 3 package", "type": "shell", "command": "echo packaging; sleep 1; echo package ready" },
+  ],
+  "inputs": [
+    { "id": "who", "type": "promptString", "description": "Who should we greet?", "default": "world" },
+    { "id": "mode", "type": "pickString", "description": "Pick a mode", "options": ["fast", "careful"], "default": "fast" }
+  ]
+}

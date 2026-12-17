@@ -1,0 +1,7 @@
+{
+  "place": "right",
+  "size": 300,
+  "palette": [
+    { "title": "Tasks panel", "command": "layout.toggle", "args": { "id": "vscode-tasks" }, "words": "vscode tasks.json run task" }
+  ]
+}

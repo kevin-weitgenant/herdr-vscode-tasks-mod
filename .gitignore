@@ -1,0 +1,4 @@
+docs/
+node_modules/
+mods/vscode-tasks/gpui-kit.d.ts
+mods/vscode-tasks/jsconfig.json

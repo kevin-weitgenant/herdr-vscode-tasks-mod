@@ -1,0 +1,11 @@
+// Cases the mod must report clearly instead of crashing.
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Fine task", "type": "shell", "command": "echo this one is fine" },
+    { "label": "Missing dependency", "dependsOn": ["Fine task", "No such task"] },
+    { "label": "Loop A", "dependsOn": ["Loop B"] },
+    { "label": "Loop B", "dependsOn": ["Loop A"] },
+    { "label": "Needs VS Code", "type": "shell", "command": "echo ${file} ${command:extension.pickProcess}" }
+  ]
+}
